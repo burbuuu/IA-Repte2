@@ -1,0 +1,52 @@
+\documentclass[10.5pt, stu, hidelinks, noendfloat]{apa7}
+
+% Paquets de llengua i codificació
+\usepackage[T1]{fontenc}
+\usepackage[catalan]{babel}
+
+% Configuració de Citacions en estil APA 7
+\usepackage[style=apa, backend=biber]{biblatex}
+\addbibresource{export.bib} % bibliografia
+
+% Activar la numeració de seccions a apa7
+\setcounter{secnumdepth}{3}
+
+% Fonts
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+
+% Grafiques
+\usepackage{graphicx}
+\usepackage{float}
+
+\title{Repte 2: IA per a jocs en primera persona}
+\author{Iris Garcia Gómez}
+\course{M7.459 - Intel·ligència artificial per a videojocs}
+\professor{Professorat: Gerard Escudero Bakx}
+\duedate{\today}
+\authorsaffiliations{Universitat Oberta de Catalunya UOC}
+
+\begin{document}
+
+\clearpage
+\maketitle
+\clearpage
+\tableofcontents
+
+\section*{Enllaços:}
+\begin{enumerate}
+\item Repositori de GitHub: \href{https://github.com/burbuuu/IA-Repte2}{Repositori}
+\end{enumerate}
+
+
+
+
+
+\section{Ús de l'inteligencia artíficial}
+
+En aquest treball s'ha utilitzat inteligencia artificial per cobrir la falta de documentació d'alguns nodes de \textit{Visual Scripting} de Unity. Ha resultat una eina útil per aprendre el funcionament d'alguns nodes específics com: \textit{NavMesh Path Status}, o \textit{NavMesh Sample Position}. 
+Aquesta pregunta: "Why the literal "Path completed" (on a visual scripting node on Unity, for a nav mesh agent), does not represent if the agent have finished the their path? " amb el xat Gemini, em va ajudar a depurar un error al codi on verificava si l'agent \textit{wander} podia acabar el seu camí.
+En aquest cas, l'ús de la IA, ha estat d'una útilitatgit límitada, per cobrir una documentació incompleta per part d'Unity.
+
+
+\end{document}
