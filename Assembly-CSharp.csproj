@@ -51,12 +51,14 @@
     <Analyzer Include="/home/iris/Unity/Hub/Editor/6000.6.7f1/Editor/Data/BCLExtensions/TargetingPacks/netstandard2.1/analyzers/dotnet/roslyn4.0/cs/System.Text.Json.SourceGeneration.dll" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Assets/Scripts/PEC2/Flocking/Flock.cs" />
     <Compile Include="Assets/Scripts/PEC2/Formation/FormationManager.cs" />
     <Compile Include="Assets/Scripts/Close.cs" />
     <Compile Include="Assets/Scripts/PEC2/Formation/FormationPattern.cs" />
     <Compile Include="Assets/Polygonal Modular Cemetery/Assets/Scripts/LightFlicker.cs" />
     <Compile Include="Assets/Scripts/PEC2/Formation/LineFormation.cs" />
     <Compile Include="Assets/Polygonal Modular Cemetery/Assets/Scripts/CloudController.cs" />
+    <Compile Include="Assets/Scripts/PEC2/Flocking/FlockManager.cs" />
     <None Include="Assets/Polygonal Modular Cemetery/readme.txt" />
     <Reference Include="UnityEngine">
       <HintPath>/home/iris/Unity/Hub/Editor/6000.6.7f1/Editor/Data/Managed/UnityEngine/UnityEngine.dll</HintPath>

@@ -74,7 +74,7 @@ namespace Assets.Scripts.PEC2.Formation
 
         private void FillFormation()
         {
-            pattern.Rebuild(numberOfUnits);
+            pattern.RebuildFormation(numberOfUnits);
             Vector3 origin = LeaderTransform.position;
             Quaternion rotation = LeaderTransform.rotation;
             

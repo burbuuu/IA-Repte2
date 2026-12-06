@@ -1,5 +1,4 @@
 \documentclass[10.5pt, stu, hidelinks, noendfloat]{apa7}
-
 % Paquets de llengua i codificació
 \usepackage[T1]{fontenc}
 \usepackage[catalan]{babel}
@@ -15,9 +14,41 @@
 \usepackage{newtxtext}
 \usepackage{newtxmath}
 
-% Grafiques
+% Gràfiques
 \usepackage{graphicx}
 \usepackage{float}
+
+% Codi
+\usepackage{listings}
+\usepackage{xcolor}
+
+% Define colors for syntax highlighting
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+% Configure listings style
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2
+}
+\lstset{style=mystyle}
+
 
 \title{Repte 2: IA per a jocs en primera persona}
 \author{Iris Garcia Gómez}
@@ -38,15 +69,52 @@
 \item Repositori de GitHub: \href{https://github.com/burbuuu/IA-Repte2}{Repositori}
 \end{enumerate}
 
+\section{Activitat 1: Moviment en formació}
+
+Per a aquesta activitat, s'ha implementat una patrulla que avança en formació. Els agents de la patrulla imiten els 
+d'un agent líder ja implementat al repte 1 (sense modificar el comportament original del líder).
+Per al moviment dels agents de la patrulla s'ha utilitzat \textbf{NavMeshAgent}s de Unity.
 
 
+En primer lloc, la classe \verb|FormationManager| és l'encarregada de gestionar la creació de les unitats de la formació i d'actualitzar periòdicament les seues destinacions 
+en funció de la posició del lider i d'un \textit{offset} depenent del \textit{slot} de la unitat dins la formació. Per tal que els agents puguen assolir la posició desitjada la velocitat màxima de les unitats en formació és sempre major que la velocitat del líder. Així doncs \verb|FormationManager| també s'encarrega d'actualitzar la velocitat màxima de les unitats en funció de la velocitat del líder i increment constant. 
+
+La funció \verb|UpdateAgentDestinations| és l'encarregada d'actualitzar les posicions dels agents i la seua velocitat:
+\begin{lstlisting}
+private void UpdateAgentDestinations()
+{            
+    Vector3 leaderPosition = LeaderTransform.position;
+    Quaternion leaderRotation = LeaderTransform.rotation;
+    float minSqrtDistance = minDestinationDistance * minDestinationDistance;
+         
+    // Leader speed may change depending on the leader current state (patrolling, flee)
+    float speed = _leaderAgent.speed + additionalSpeed;
+         
+    for (int i = 0; i < _agents.Count; i++)
+    {
+        NavMeshAgent agent = _agents[i];
+        agent.speed = speed;
+            
+        Vector3 destination = leaderPosition + leaderRotation * pattern.GetSpot(i);
+        if ((agent.destination - destination).sqrMagnitude < minSqrtDistance)
+        {
+            continue;
+        }
+
+        agent.SetDestination(destination);
+    }
+}
+
+\end{lstlisting}  
 
 
-\section{Ús de l'inteligencia artíficial}
+La classe abstracta \verb|FormationPattern| és un \textbf{ScriptableObject} que conté un \textit{offset} respecte al líder de la formació i una llista amb les posicions relatives de cada unitat respecte la posició del líder. El mètode públic \verb|RebuildFormation| neteja la llista de posicions i delega la seua creació, mitjançant el métode \verb|BuildSpots|, a la classe filla, que és la que defineix la geomètria específica de la formació. Aquesta estructura permet implementar fàcilment diferents típus de formacions o intercanviar-les entre elles sense alterar la lògica principal de \verb|FormationManager|. D'altra banda, l'ús \textit{ScriptableObject} per als patrons, permet l'ajust dels paràmetres geomètrics directament a l'inspector de Unity. 
+ 
 
-En aquest treball s'ha utilitzat inteligencia artificial per cobrir la falta de documentació d'alguns nodes de \textit{Visual Scripting} de Unity. Ha resultat una eina útil per aprendre el funcionament d'alguns nodes específics com: \textit{NavMesh Path Status}, o \textit{NavMesh Sample Position}. 
-Aquesta pregunta: "Why the literal "Path completed" (on a visual scripting node on Unity, for a nav mesh agent), does not represent if the agent have finished the their path? " amb el xat Gemini, em va ajudar a depurar un error al codi on verificava si l'agent \textit{wander} podia acabar el seu camí.
-En aquest cas, l'ús de la IA, ha estat d'una útilitatgit límitada, per cobrir una documentació incompleta per part d'Unity.
 
+\section{Activitat 2: Flocking}
+
+
+\section{Ús de l'intel·ligència artíficial}
 
 \end{document}

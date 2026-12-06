@@ -12,7 +12,7 @@ namespace Assets.Scripts.PEC2.Formation
         public IReadOnlyList<Vector3> Spots => _spots;
         public int Count => _spots.Count;
 
-        public void Rebuild(int memberCount)
+        public void RebuildFormation(int memberCount)
         {
             if (memberCount < 0)
             {
