@@ -18,18 +18,17 @@ namespace Assets.Scripts.PEC2.Flocking
                 enabled = false;
                 return;
             }
-
-            float minSpeed = Mathf.Min(flockManager.minSpeed, flockManager.maxSpeed);
-            float maxSpeed = Mathf.Max(flockManager.minSpeed, flockManager.maxSpeed);
-            speed = Random.Range(minSpeed, maxSpeed);
+            
+            speed = Random.Range(flockManager.minSpeed, flockManager.maxSpeed);
             targetSpeed = speed;
-            this.direction = direction.sqrMagnitude > 0.001f ? direction.normalized : transform.forward;
+            // Ensure non-zero direction
+            this.direction = direction.sqrMagnitude > 0.001f ? direction.normalized : transform.forward; 
             StartCoroutine(Flocking());
         }
 
         private void Update()
         {
-            // If the flock memeber is near the floor, adjust its direction so it moves away from the floor
+            // If the flock member is near the floor, adjust its direction so it moves away from the floor
             if (IsNearFloor())
             {
                 Vector3 horizontalDirection = Vector3.ProjectOnPlane(direction, Vector3.up);
@@ -100,7 +99,7 @@ namespace Assets.Scripts.PEC2.Flocking
                 {
                     continue;
                 }
-
+ 
                 cohesion += other.transform.position;
                 alignment += other.direction;
                 neighbourCount++;

@@ -69,16 +69,34 @@ NavMeshProjectSettings:
     cost: 1
   - name: 
     cost: 1
-  m_LastAgentTypeID: -887442657
+  m_LastAgentTypeID: -334000983
   m_Settings:
   - serializedVersion: 3
     agentTypeID: 0
     agentRadius: 0.52
     agentHeight: 1.95
     agentSlope: 38.6
-    agentClimb: 0.35
-    ledgeDropHeight: 0.36
+    agentClimb: 0.44
+    ledgeDropHeight: 0.34
     maxJumpAcrossDistance: 0.3
+    minRegionArea: 2
+    manualCellSize: 0
+    cellSize: 0.16666667
+    manualTileSize: 0
+    tileSize: 256
+    buildHeightMesh: 0
+    maxJobWorkers: 0
+    preserveTilesOutsideBounds: 0
+    debug:
+      m_Flags: 0
+  - serializedVersion: 3
+    agentTypeID: -1372625422
+    agentRadius: 0.5
+    agentHeight: 2
+    agentSlope: 58.7
+    agentClimb: 1.09
+    ledgeDropHeight: 3.11
+    maxJumpAcrossDistance: 4.95
     minRegionArea: 2
     manualCellSize: 0
     cellSize: 0.16666667
@@ -91,3 +109,4 @@ NavMeshProjectSettings:
       m_Flags: 0
   m_SettingNames:
   - Humanoid
+  - Bee

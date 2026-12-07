@@ -12,6 +12,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Formation Skeleton
       objectReference: {fileID: 0}
+    - target: {fileID: 5837690125044378391, guid: f2df47283b8b9b2628153af6f498a220, type: 3}
+      propertyPath: m_TagString
+      value: IA
+      objectReference: {fileID: 0}
     - target: {fileID: 5842922851995601083, guid: f2df47283b8b9b2628153af6f498a220, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.3300002
@@ -88,7 +92,7 @@ NavMeshAgent:
   m_GameObject: {fileID: 592866900693002626}
   m_Enabled: 1
   m_AgentTypeID: 0
-  m_Radius: 0.26
+  m_Radius: 0.15
   m_Speed: 3.5
   m_Acceleration: 8
   avoidancePriority: 50
@@ -99,5 +103,5 @@ NavMeshAgent:
   m_AutoRepath: 1
   m_Height: 2
   m_BaseOffset: 0
-  m_WalkableMask: 4294967295
+  m_WalkableMask: 7
   m_ObstacleAvoidanceType: 3

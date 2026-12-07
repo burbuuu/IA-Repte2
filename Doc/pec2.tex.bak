@@ -1,0 +1,558 @@
+\documentclass[10.5pt, stu, hidelinks, noendfloat]{apa7}
+% Paquets de llengua i codificació
+\usepackage[T1]{fontenc}
+\usepackage[catalan]{babel}
+
+% Configuració de Citacions en estil APA 7
+\usepackage[style=apa, backend=biber]{biblatex}
+\addbibresource{export.bib} % bibliografia
+
+% Activar la numeració de seccions a apa7
+\setcounter{secnumdepth}{3}
+
+% Fonts
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+
+% Gràfiques
+\usepackage{graphicx}
+\usepackage{float}
+
+% Codi
+\usepackage{listings}
+\usepackage{xcolor}
+
+% Define colors for syntax highlighting
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+% Configure listings style
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2
+}
+\lstset{style=mystyle}
+
+
+\title{Repte 2: IA per a jocs en primera persona}
+\author{Iris Garcia Gómez}
+\course{M7.459 - Intel·ligència artificial per a videojocs}
+\professor{Professorat: Gerard Escudero Bakx}
+\duedate{\today}
+\authorsaffiliations{Universitat Oberta de Catalunya UOC}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\section*{Enllaços:}
+\begin{enumerate}
+\item Repositori de GitHub: \href{https://github.com/burbuuu/IA-Repte2}{Repositori}
+\end{enumerate}
+
+\section{Activitat 1: Moviment en formació}
+
+Per a aquesta activitat, s'ha implementat una patrulla que avança en formació. Els agents de la patrulla imiten els 
+d'un agent líder ja implementat al repte 1 (sense modificar el comportament original del líder).
+Per al moviment dels agents de la patrulla s'ha utilitzat \textbf{NavMeshAgent}s de Unity.
+
+
+En primer lloc, la classe \verb|FormationManager| és l'encarregada de gestionar la creació de les unitats de la formació i d'actualitzar periòdicament les seues destinacions 
+en funció de la posició del líder i d'un \textit{offset} depenent del \textit{slot} de la unitat dins la formació. Per tal que els agents puguen assolir la posició desitjada la velocitat màxima de les unitats en formació és sempre major que la velocitat del líder. 
+
+En primer lloc la funció \verb|FillFormation| és l'encarregada de instanciar les unitats de la formació a les seues posicions determinades i de emmagatzemnar les referències als agents. 
+\begin{lstlisting}
+private void FillFormation()
+{
+    pattern.RebuildFormation(numberOfUnits);
+    Vector3 origin = LeaderTransform.position;
+    Quaternion rotation = LeaderTransform.rotation;
+        
+    Debug.Log("Filling Formation.");
+    foreach (Vector3 spot in pattern.Spots)
+    {
+        Vector3 spawnPosition = origin + rotation * spot;
+        GameObject unit = Instantiate(unitPrefab, spawnPosition, rotation);
+        _units.Add(unit);
+
+        NavMeshAgent agent = unit.GetComponent<NavMeshAgent>();
+        if (agent == null)
+        {
+            Debug.LogWarning($"Unit {unit.name} has no {nameof(NavMeshAgent)}.");
+        }
+        _agents.Add(agent);
+    }
+}
+
+\end{lstlisting}
+
+
+D'altre costat, en el la funció update \textit{Update}, es crida periodicament la funció \verb|UpdateAgentDestinations|, que és l'encarrega d'actualitzar la destinació dels agents i la velocitat màxima d'aquests en funció de la velocitat del líder i un increment constant. 
+
+\begin{lstlisting}
+private void UpdateAgentDestinations()
+{            
+    Vector3 leaderPosition = LeaderTransform.position;
+    Quaternion leaderRotation = LeaderTransform.rotation;
+    float minSqrtDistance = minDestinationDistance * minDestinationDistance;
+         
+    // Leader speed may change depending on the leader current state (patrolling, flee)
+    float speed = _leaderAgent.speed + additionalSpeed;
+         
+    for (int i = 0; i < _agents.Count; i++)
+    {
+        NavMeshAgent agent = _agents[i];
+        agent.speed = speed;
+            
+        Vector3 destination = leaderPosition + leaderRotation * pattern.GetSpot(i);
+        if ((agent.destination - destination).sqrMagnitude < minSqrtDistance)
+        {
+            continue;
+        }
+
+        agent.SetDestination(destination);
+    }
+}
+
+\end{lstlisting}  
+
+
+La classe abstracta \verb|FormationPattern| és un \textbf{ScriptableObject} que conté un \textit{offset} respecte al líder de la formació i una llista amb les posicions relatives de cada unitat respecte la posició del líder. El mètode públic \verb|RebuildFormation| neteja la llista de posicions i delega la seua creació, mitjançant el métode \verb|BuildSpots|, a la classe filla, que és la que defineix la geomètria específica de la formació. Aquesta estructura permet implementar fàcilment diferents típus de formacions o intercanviar-les entre elles sense alterar la lògica principal de \verb|FormationManager|. D'altra banda, l'ús \textit{ScriptableObject} per als patrons, permet l'ajust dels paràmetres geomètrics directament a l'inspector de Unity. 
+
+\begin{lstlisting}
+public abstract class FormationPattern : ScriptableObject
+{
+    [SerializeField] protected Vector3 offsetFromLeader;
+        
+    protected readonly List<Vector3> _spots = new List<Vector3>();   
+    public IReadOnlyList<Vector3> Spots => _spots;
+    public int Count => _spots.Count;
+
+    public void RebuildFormation(int memberCount)
+    {
+        if (memberCount < 0)
+        {
+            Debug.LogError($"{nameof(memberCount)} should be greater than or equal to zero");
+            return;
+        }
+            
+        _spots.Clear();
+        if (_spots.Capacity < memberCount)
+        {
+            _spots.Capacity = memberCount;
+        }
+            
+        BuildSpots(memberCount);
+    }
+
+    public Vector3 GetSpot(int index)
+    {
+        if (index < 0 || index >= _spots.Count)
+        {
+            Debug.LogWarning($"Formation slot index {index} is out of range (Count: {_spots.Count}).");
+            return offsetFromLeader;
+        }
+        return _spots[index];
+    }
+        
+    protected abstract void BuildSpots(int memberCount); // Delegate the implementation to the child class
+}
+\end{lstlisting}
+ 
+Se han implementat dos formacions distintes: \verb|LineFormation|, que consisteix en una linea darrere del líder de la formació:
+\begin{lstlisting}
+[CreateAssetMenu(fileName = "LineFormation", menuName = "PEC2/Formations/Line Formation")]
+public sealed class LineFormation : FormationPattern
+{
+    [SerializeField] private float spacing = 0.5f;
+
+    protected override void BuildSpots(int memberCount)
+    {
+        if (memberCount <= 0)
+        {
+            return;
+        }
+
+        float lineWidth = (memberCount - 1) * spacing;
+        float startX = -lineWidth * 0.5f;
+
+        for (int i = 0; i < memberCount; i++)
+        {
+            Vector3 spot = new Vector3(startX + i * spacing, 0f, 0f);
+            _spots.Add(offsetFromLeader + spot);
+        }
+    }
+}
+\end{lstlisting}
+
+I la formació \verb|TriangleFormation|, que forma un triangle després del líder:
+\begin{lstlisting}
+[CreateAssetMenu(fileName = "TriangleFormation", menuName = "PEC2/Formations/Triangle Formation")]
+public sealed class TriangleFormation : FormationPattern
+{
+    [SerializeField] private float spacing = 0.5f;
+    [SerializeField] private float rowSpacing = 0.5f;
+
+    protected override void BuildSpots(int memberCount)
+    {
+        if (memberCount <= 0)
+        {
+            return;
+        }
+
+        int row = 1;
+        while (_spots.Count < memberCount)
+        {
+            int rowCount = row + 1;
+            float startX = -(rowCount - 1) * spacing * 0.5f;
+
+            for (int i = 0; i < rowCount && _spots.Count < memberCount; i++)
+            {
+                Vector3 spot = new Vector3(startX + i * spacing, 0f, -row * rowSpacing);
+                _spots.Add(offsetFromLeader + spot);
+            }
+
+            row++;
+        }
+    }
+}
+\end{lstlisting}
+
+\section{Activitat 2: Flocking}
+
+El comportament de flocking s'ha implementat amb les classes \verb|FlockManager| i \verb|Flock| basades en l'algorisme descrit al GitHub de l'assignatura i a \parencite{Millington2019}.
+
+En primer lloc la classe FlockManager, és l'encarregada de instanciar, mantindre les referènciesdels \textit{Floks}. A més a més, contè els paràmetres que defineixen el moviment i comportament del conjunt. Així mateix és la classe encarregada de actualitzar la posició objectiu del \textit{Flock}.
+
+\begin{lstlisting}
+public class FlockManager : MonoBehaviour
+{
+    [SerializeField] private GameObject prefab;
+    [SerializeField] private int flockSize;
+        
+    [Header("Spawn Settings")]
+    [SerializeField, Min(0f)] private float spawnRadius = 1f;
+    [SerializeField] private float minSpawnHeight = 1f;
+    private Flock[] flock;
+
+    public Flock[] Flock => flock;
+    public Vector3 goalPosition { get; protected set; }
+
+    [Header("Flocking Settings")]
+    [SerializeField] private float wanderingGoalRadius = 2f;
+    [Min(0.01f)] public float goalChangeInterval = 2f;
+        
+    [Range(0.0f, 15.0f)]
+    public float minSpeed = 1f;
+    [Range(0.0f, 10.0f)]
+    public float maxSpeed = 2f;
+    [Range(1.0f, 15.0f)]
+    public float neighbourDistance = 3f;
+    [Range(0.0f, 5.0f)]
+    public float rotationSpeed = 2f;
+    [Min(0f)] public float cohesionWeight = 1f;
+    [Min(0f)] public float alignmentWeight = 1f;
+    [Min(0f)] public float separationWeight = 1.5f;
+    [Min(0f)] public float goalWeight = 0.4f;
+    [Min(0f)] public float randomJitter = 0.2f;
+    [Min(0f)] public float speedChangeRate = 1f;
+    [Min(0.01f)] public float updateInterval = 0.25f;
+
+    [Header("Floor Avoidance")]
+    public float floorHeight;
+    [Min(0f)] public float floorAvoidDistance = 0.5f;
+    public LayerMask groundLayer = ~0;
+\end{lstlisting}
+
+Al mètode\verb|Start| s'instancien i inicialitzen els \textit{floks} i s'inicialitza la corutina que actualitza la posició objectiu del \textit{Flock}(\verb|goalPosition|).
+
+\begin{lstlisting}
+
+   protected virtual void Start()
+   {
+        goalPosition = GetGoalPosition();
+        flock = new Flock[Mathf.Max(0, flockSize)];
+        for (int i = 0; i < flockSize; i++)
+        {
+            Vector3 position = GetSpawnPosition();
+            Vector3 direction = Random.onUnitSphere;
+
+            if (prefab == null)
+            {
+                Debug.LogWarning("Flock prefab is null.");
+                continue;
+            }
+
+            Flock flockMember = Instantiate(prefab, position, Quaternion.LookRotation(direction)).GetComponent<Flock>();
+            if (flockMember == null)
+            {
+                Debug.LogWarning("Flock script not present on prefab.");
+                continue;
+            }
+            flock[i] = flockMember;
+            flockMember.Initialize(this, direction);
+        }
+
+        StartCoroutine(UpdateGoal());
+    }
+
+    // Periodically refreshes the goal the flock is attracted to
+    private IEnumerator UpdateGoal()
+    {
+        while (true)
+        {
+            yield return new WaitForSeconds(goalChangeInterval));
+            goalPosition = GetGoalPosition();
+        }
+    }  
+        
+\end{lstlisting}
+
+Finalment tenim les funcions encarregades de generar les posicions inicials del flock (\verb|GetSpawnPosition|) i d'actualitzar el la localització objectiu del Flock (\verb|GetGoalPosition|). Com veurem a l'activitat 3, aquesta arquitectura permet canviar el comportament del grup fàcilment, sobrescrivint aquesta funció. 
+
+\begin{lstlisting}
+
+protected virtual Vector3 GetSpawnPosition()
+{
+    Vector3 offset = Random.insideUnitSphere * spawnRadius;
+    Vector3 position = transform.position + offset;
+    position.y = Mathf.Max(position.y, minSpawnHeight);
+    return position;
+}
+
+// Wandering goal. Overwrite this method to change the flock behaviour
+protected virtual Vector3 GetGoalPosition()
+{
+    return transform.position + new Vector3(Random.Range(-wanderingGoalRadius, wanderingGoalRadius),
+       Random.Range(-wanderingGoalRadius, wanderingGoalRadius), Random.Range(-wanderingGoalRadius, wanderingGoalRadius));
+}
+
+\end{lstlisting}
+
+ D'altra banda, la classe \verb|Flock|, es l'encarregada de actualitzar el moviment de cada una de les unitats, utilitzant els paràmetres de \verb|FlockManager| i les posicions relatives de la resta d'unitats.
+ 
+Primerament la funció \verb|Initialize|, genera la velocitat inicial de la unitat de manera aleatoria i inicialitza la corutina \verb|Flocking|.
+
+\begin{lstlisting}
+    public class Flock : MonoBehaviour
+    {
+        private FlockManager flockManager;
+        private float speed;
+        private float targetSpeed;
+        private Vector3 direction;
+
+        public void Initialize(FlockManager flockManager, Vector3 direction)
+        {
+            this.flockManager = flockManager;
+            if (flockManager == null)
+            {
+                enabled = false;
+                return;
+            }
+            
+            speed = Random.Range(flockManager.minSpeed, flockManager.maxSpeed);
+            targetSpeed = speed;
+            // Ensure non-zero direction
+            this.direction = direction.sqrMagnitude > 0.001f ? direction.normalized : transform.forward; 
+            StartCoroutine(Flocking());
+        }
+\end{lstlisting}
+
+El mètode \verb|Update|, és l'encarregat corregir la component vertical de la direcció, en cas de que l'unitat s'aprope molt al terra, de rotar de forma gradual la direcció de la unitat amb un \textit{Slerp}, de forma similar, actualitzar la velocitat de la unitat i finalment de moure-la segons les seues velocitats i direccions. 
+
+\begin{lstlisting}
+        private void Update()
+        {
+            // If the flock member is near the floor, adjust its direction so it moves away from the floor
+            if (IsNearFloor())
+            {
+                Vector3 horizontalDirection = Vector3.ProjectOnPlane(direction, Vector3.up);
+                if (horizontalDirection.sqrMagnitude < 0.001f)
+                {
+                    horizontalDirection = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+                }
+
+                direction = (horizontalDirection.normalized + Vector3.up * 2f).normalized;
+            }
+
+            // Rotate the flock member toward its desired direction
+            if (direction.sqrMagnitude > 0.001f)
+            {
+                Quaternion targetRotation = Quaternion.LookRotation(direction);
+                transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation,
+                    Mathf.Max(0f, flockManager.rotationSpeed) * Time.deltaTime);
+            }
+            
+            
+            // Move the flock member
+            speed = Mathf.MoveTowards(speed, targetSpeed,
+                Mathf.Max(0f, flockManager.speedChangeRate) * Time.deltaTime);
+            transform.position += transform.forward * (speed * Time.deltaTime);
+        }
+\end{lstlisting}
+
+La corrutina \verb|Flocking| és l'encarregada de actualitzar la direcció i la velocitat de l'unitat de manera cíclica. El temps entre crides al mètode \verb|UpdateDirection|, es randomitza per tal de que els flocks no coincidisquen al mateix \textit{frame}. Aquesta solució es pot millorar, delegant al FlockManager la actualització usant la tècnica de \textit{Staggered Update}, però per a aquesta pràctica no s'ha implementat.
+
+\begin{lstlisting}
+        // Coroutine that updates the flock member's direction and speed
+        private IEnumerator Flocking()
+        {
+            float updateInterval = flockManager.updateInterval;
+            yield return new WaitForSeconds(Random.Range(0f, updateInterval));
+
+            while (enabled)
+            {
+                UpdateDirection();
+                targetSpeed = Random.Range(flockManager.minSpeed, flockManager.maxSpeed);
+                yield return new WaitForSeconds(updateInterval);
+            }
+        }
+\end{lstlisting}
+
+El mètode més important de \textit{Flock} és \verb|UpdateDirection|, que amplia l'algorisme vist als apunts, introduint a més a més pesos separats per a la cohesió (\verb|cohesionWeight|), per a la alineació (\verb|alignmentWeight|), per a la component aleatoria (\verb|randomJitter|), per a   la separació (\verb|goalWeight|) i finalment per al punt objectiu (\verb|goalWeight|). Una petita optimització que s'ha aplicat, és utilitzar els quadrats de les distàncies entre unitats per als càlculs, enlloc de utilitzar la distància.
+
+\begin{lstlisting}
+        private void UpdateDirection()
+        {
+            Flock[] flock = flockManager.Flock;
+            if (flock == null || flock.Length == 0)
+            {
+                return;
+            }
+
+            Vector3 cohesion = Vector3.zero;
+            Vector3 alignment = Vector3.zero;
+            Vector3 separation = Vector3.zero;
+            int neighbourCount = 0;
+            
+            // Working with neighbour distance squared is more efficient
+            float neighbourDistanceSquared = flockManager.neighbourDistance * flockManager.neighbourDistance;
+
+            foreach (Flock other in flock)
+            {
+                if (other == null || other == this)
+                {
+                    continue;
+                }
+
+                // Calcule distance squared
+                Vector3 offset = other.transform.position - transform.position;
+                float distanceSquared = offset.sqrMagnitude;
+                if (distanceSquared > neighbourDistanceSquared)
+                {
+                    continue;
+                }
+ 
+                cohesion += other.transform.position;
+                alignment += other.direction;
+                neighbourCount++;
+                
+                if (distanceSquared > 0.00001f) // Avoid division by zero
+                {
+                    separation -= offset / distanceSquared;
+                }
+            }
+
+            if (neighbourCount > 0)
+            {
+                cohesion = (cohesion / neighbourCount - transform.position).normalized * flockManager.cohesionWeight;
+                alignment = (alignment / neighbourCount).normalized * flockManager.alignmentWeight;
+            }
+
+            Vector3 goal = (flockManager.goalPosition - transform.position).normalized * flockManager.goalWeight;
+            Vector3 jitter = Random.insideUnitSphere * flockManager.randomJitter;
+            Vector3 newDirection = cohesion + alignment + separation * flockManager.separationWeight + goal + jitter;
+            if (newDirection.sqrMagnitude > 0.001f)
+            {
+                direction = newDirection.normalized;
+            }
+        }
+\end{lstlisting}
+
+\section{Activitat 3: Líder del flocking}
+
+Per un costat s'ha implementat el comportament de l'unitat líder amb arbres de comportament.
+
+De l'altre costat, s'ha creat la classe \verb|LeaderFlockManager|, filla de \verb|FlockManager|, que modifica el seu comportament sobrescrivint els mètodes \verb|GetSpawnPosition| per centrar les unitats inicialment al voltant de l'unitat líder, i el mètode \verb|GetGoalPosition|, per fixar el \textit{goal} en la posició del líder de l'eixam.
+
+\begin{lstlisting}
+// Flock manager variant whose goal is an external leader (driven by its own AI,
+// e.g. a behaviour tree). The flock moves exactly like the base manager, but
+// instead of wandering randomly it follows the leader.
+public class LeaderFlockManager : FlockManager
+{
+    [Header("Leader Settings")]
+    [SerializeField] private Transform leader;
+    [SerializeField, Min(0f)] private float followDistance = 0.2f;
+    [SerializeField] private float heightOffset = 1f;
+    [SerializeField, Min(0f)] private float goalSpread = 1f;
+
+    public Transform Leader
+    {
+        get => leader;
+        set => leader = value;
+    }
+
+    protected override void Start()
+    {
+        if (leader == null)
+        {
+            Debug.LogWarning("LeaderFlockManager has no leader assigned. Falling back to a wandering goal.");
+        }
+
+        base.Start();
+    }
+
+    // Spawn scattered around the leader instead of around the manager
+    protected override Vector3 GetSpawnPosition()
+    {
+        Vector3 position = base.GetSpawnPosition();
+        if (leader == null)
+         {
+                return position;
+            }
+
+            return position - transform.position + leader.position + Vector3.up * heightOffset;
+        }
+
+        protected override Vector3 GetGoalPosition()
+        {
+            // Without a leader keep the original wandering behaviour
+            if (leader == null)
+            {
+                return base.GetGoalPosition();
+            }
+
+            Vector3 goal = leader.position - leader.forward * followDistance + Vector3.up * heightOffset;
+            if (goalSpread > 0f)
+            {
+                goal += Random.insideUnitSphere * goalSpread;
+            }
+
+            return goal;
+        }
+    }
+\end{lstlisting}
+
+
+\section{Ús de l'intel·ligència artíficial}
+
+\printbibliography[title={Refèrencies Bibliogràfiques}]
+
+\end{document}

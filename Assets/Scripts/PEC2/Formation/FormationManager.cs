@@ -105,8 +105,6 @@ namespace Assets.Scripts.PEC2.Formation
 
         private void UpdateAgentDestinations()
         {
-            // Update agents destinations and velocities should be set to the leader's velocity plus an additional velocity
-            
             Vector3 leaderPosition = LeaderTransform.position;
             Quaternion leaderRotation = LeaderTransform.rotation;
             float minSqrtDistance = minDestinationDistance * minDestinationDistance;
