@@ -50,7 +50,8 @@
 \lstset{style=mystyle}
 
 
-\title{Repte 2: IA per a jocs en primera persona}
+\title{Repte 2: IA per a jocs d'estratègia i
+rol}
 \author{Iris Garcia Gómez}
 \course{M7.459 - Intel·ligència artificial per a videojocs}
 \professor{Professorat: Gerard Escudero Bakx}
@@ -73,14 +74,13 @@
 \section{Activitat 1: Moviment en formació}
 
 Per a aquesta activitat, s'ha implementat una patrulla que avança en formació. Els agents de la patrulla imiten els 
-d'un agent líder ja implementat al repte 1 (sense modificar el comportament original del líder).
-Per al moviment dels agents de la patrulla s'ha utilitzat \textbf{NavMeshAgent}s de Unity.
+d'un agent líder ja implementat al repte 1, sense modificar-ne el seu comportament original.
 
 
 En primer lloc, la classe \verb|FormationManager| és l'encarregada de gestionar la creació de les unitats de la formació i d'actualitzar periòdicament les seues destinacions 
-en funció de la posició del líder i d'un \textit{offset} depenent del \textit{slot} de la unitat dins la formació. Per tal que els agents puguen assolir la posició desitjada la velocitat màxima de les unitats en formació és sempre major que la velocitat del líder. 
+en funció de la posició del líder i d'un \textit{offset} depenent del \textit{slot} de la unitat dins la formació. Per tal que els agents puguen assolir la posició desitjada la velocitat màxima de les unitats en formació és sempre major que la velocitat del líder seguint l'opció discutida a \cite{Millington2019}. 
 
-En primer lloc la funció \verb|FillFormation| és l'encarregada de instanciar les unitats de la formació a les seues posicions determinades i de emmagatzemnar les referències als agents. 
+En primer lloc la funció \verb|FillFormation| és l'encarregada de instanciar les unitats de la formació a les seues posicions determinades i d'emmagatzemnar les seues referències. 
 \begin{lstlisting}
 private void FillFormation()
 {
@@ -107,7 +107,7 @@ private void FillFormation()
 \end{lstlisting}
 
 
-D'altre costat, en el la funció update \textit{Update}, es crida periodicament la funció \verb|UpdateAgentDestinations|, que és l'encarrega d'actualitzar la destinació dels agents i la velocitat màxima d'aquests en funció de la velocitat del líder i un increment constant. 
+D'altre costat, en el la funció update \textit{Update}, crida periodicament la funció \verb|UpdateAgentDestinations|, que és l'encarrega d'actualitzar la destinació dels agents i la velocitat màxima d'aquests en funció de la velocitat del líder i un increment constant. 
 
 \begin{lstlisting}
 private void UpdateAgentDestinations()
@@ -237,6 +237,8 @@ public sealed class TriangleFormation : FormationPattern
     }
 }
 \end{lstlisting}
+
+Per al moviment dels agents de la patrulla s'ha utilitzat \textbf{NavMeshAgent}s de Unity.
 
 \section{Activitat 2: Flocking}
 

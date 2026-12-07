@@ -50,7 +50,8 @@
 \lstset{style=mystyle}
 
 
-\title{Repte 2: IA per a jocs en primera persona}
+\title{Repte 2: IA per a jocs d'estratègia i
+rol}
 \author{Iris Garcia Gómez}
 \course{M7.459 - Intel·ligència artificial per a videojocs}
 \professor{Professorat: Gerard Escudero Bakx}
@@ -63,17 +64,18 @@
 
 \section*{Enllaços:}
 \begin{enumerate}
-\item Repositori de GitHub: \href{https://github.com/burbuuu/IA-Repte2}{Repositori}
+\item \href{https://github.com/burbuuu/IA-Repte2}{Repositori de GitHub.}
 \item \href{https://youtu.be/8gEGNN_-iFM}{Vídeo Activitat 1, formació 1.}
 \item \href{https://youtu.be/x0s_VYONK9Q}{Vídeo Activitat 1, formació 2.}
 \item \href{https://youtu.be/75gCUpLE_hE}{Vídeo Activitat 2.}
-\item \href{https://youtu.be/x0s_VYONK9Q}{Vídeo Activitat 3.}
+\item \href{https://youtu.be/nlnRozoqQuI}{Vídeo Activitat 3.}
 \end{enumerate}
 
 \section{Activitat 1: Moviment en formació}
 
 Per a aquesta activitat, s'ha implementat una patrulla que avança en formació. Els agents de la patrulla imiten els 
-d'un agent líder ja implementat al repte 1 (sense modificar el comportament original del líder).
+d'un agent líder ja implementat al repte 1, sense modificar-ne el seu comportament original.
+
 Per al moviment dels agents de la patrulla s'ha utilitzat \textbf{NavMeshAgent}s de Unity.
 
 
