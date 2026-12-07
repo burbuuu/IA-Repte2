@@ -63,7 +63,11 @@
 
 \section*{Enllaços:}
 \begin{enumerate}
-\item Repositori de GitHub: \href{https://github.com/burbuuu/IA-Repte2}{Repositori}
+\item \href{https://github.com/burbuuu/IA-Repte2}{Repositori de GitHub.}
+\item \href{https://youtu.be/8gEGNN_-iFM}{Vídeo Activitat 1, formació 1.}
+\item \href{https://youtu.be/x0s_VYONK9Q}{Vídeo Activitat 1, formació 2.}
+\item \href{https://youtu.be/75gCUpLE_hE}{Vídeo Activitat 2.}
+\item \href{https://youtu.be/nlnRozoqQuI}{Vídeo Activitat 3.}
 \end{enumerate}
 
 \section{Activitat 1: Moviment en formació}
@@ -488,6 +492,25 @@ El mètode més important de \textit{Flock} és \verb|UpdateDirection|, que ampl
 \section{Activitat 3: Líder del flocking}
 
 Per un costat s'ha implementat el comportament de l'unitat líder amb arbres de comportament.
+Per tal de mantindre de manera simultania tant la navegació, com la presa de decisions, s'han separat aquests dos punts en dos arbres diferents que funcionen simultaneament.
+
+L'arbre que controla el comportament, busca constantment, quina és l'unitat més propera al \texttt{FlockManager} (s'utilitza el \textit{transform} d'aquest com a centre del \textit{wander} i posició a protegir). A partir de la variable booleana \texttt{isPursuing} i de la distància entre el \texttt{FlockManager} i l'objectiu detectat (\texttt{PursueTarget}), el flux es bifurca mitjançant un node \textit{Branch On}: quan l'insecte no està perseguint i l'objectiu entra dins del radi \texttt{PersueDistance}, s'activa \texttt{isPursuing} per iniciar-ne la persecució. En canvi, si ja està perseguint i l'objectiu supera el radi \texttt{LoseDistance}, es desactiva \texttt{isPursuing} perquè el líder abandone la persecució i reprente el patrullatge aleatori (\textit{wander}) al voltant del \texttt{FlockManager} amb un temps d'espera i un radi definits.
+\begin{center}
+    \includegraphics[width=\textwidth]{images/DMTree.png}
+    \vspace{0.2cm}
+    \captionof{figure}{Arbre de decissions que controla el comportament del líder del \textit{flock}.}
+    \label{fig:DMTree}
+\end{center}
+
+L'arbre que controla la navegació del líder va alternant entre perseguir un agent o un punt aleatori centrat en el \textit{FlockManager}.
+ 
+ \begin{center}
+    \includegraphics[width=\textwidth]{images/NavigationTree.png}
+    \vspace{0.2cm}
+    \captionof{figure}{Arbre de decisions que controla la navegació.}
+    \label{fig:NavigationTree}
+\end{center}
+
 
 De l'altre costat, s'ha creat la classe \verb|LeaderFlockManager|, filla de \verb|FlockManager|, que modifica el seu comportament sobrescrivint els mètodes \verb|GetSpawnPosition| per centrar les unitats inicialment al voltant de l'unitat líder, i el mètode \verb|GetGoalPosition|, per fixar el \textit{goal} en la posició del líder de l'eixam amb una petita desviació aleatoria.
 
@@ -546,6 +569,8 @@ public class LeaderFlockManager : FlockManager
 
 
 \section{Ús de l'intel·ligència artíficial}
+
+S'ha utilitzat l'intel·ligència artíficial per tal de resoldre alguns dubtes respecte al funcionament dels nodes individual de l'arbre de decissions. Principalment, durant el desenvolupament de l'arbre de l'activita 3, tenia dubtes respecte als nodes \textit{Navigate to position} i \textit{Navigate to target}, ja que em va resultar díficil d'organitzar l'arbre, tenint en compte que aquests no retornen \textit{success} fins a completar el desplaçament, bloquejant la resta de l'arbre. 
 
 \printbibliography[title={Refèrencies Bibliogràfiques}]
 
